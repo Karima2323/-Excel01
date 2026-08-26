@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เกมปริศนาแม่ค้าสายฟ้า & พ่อครัว Excel ปราบมังกร</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Prompt -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700;800&display=swap">
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        * {
+            font-family: 'Prompt', sans-serif;
+        }
+        .excel-grid input:focus {
+            outline: 2px solid #10b981;
+            outline-offset: -2px;
+            background-color: #ecfdf5;
+        }
+        .pulse-lightning {
+            animation: pulse-glow 1.5s infinite alternate;
+        }
+        @keyframes pulse-glow {
+            0% { box-shadow: 0 0 10px rgba(234, 179, 8, 0.4); }
+            100% { box-shadow: 0 0 25px rgba(234, 179, 8, 0.9); }
+        }
+        .shake {
+            animation: shake-anim 0.4s ease-in-out;
+        }
+        @keyframes shake-anim {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+        /* Custom Scrollbars */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col selection:bg-amber-400 selection:text-slate-900">
+
+    <!-- Game Cover Page / Start Screen -->
+    <section id="sec-cover" class="fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+        <div class="max-w-3xl w-full bg-slate-900 border-2 border-amber-500/40 rounded-3xl p-6 md:p-10 text-center shadow-[0_0_50px_rgba(245,158,11,0.25)] relative overflow-hidden my-auto">
+            <!-- Floating Decorative Background Effects -->
+            <div class="absolute -top-16 -left-16 w-48 h-48 bg-amber-500/20 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute -bottom-16 -right-16 w-48 h-48 bg-emerald-500/20 rounded-full blur-3xl pointer-events-none"></div>
+            
+            <!-- Header Badges -->
+            <div class="flex flex-wrap justify-center gap-2 mb-4">
+                <span class="bg-amber-500/20 text-amber-300 border border-amber-500/40 text-xs font-semibold px-3 py-1 rounded-full">
+                    ⚡ สื่อการเรียนรู้ วิทยาการคำนวณ ป.๕
+                </span>
+                <span class="bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-xs font-semibold px-3 py-1 rounded-full">
+                    📊 บทเรียนการใช้สูตรคำนวณ Excel
+                </span>
+            </div>
+
+            <!-- Main Game Title -->
+            <h1 class="text-3xl md:text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-amber-400 to-emerald-400 leading-tight mb-3 drop-shadow">
+                เกมปริศนาแม่ค้าสายฟ้า <br class="hidden sm:inline"/>& พ่อครัว Excel ปราบมังกร
+            </h1>
+            <p class="text-slate-300 text-sm md:text-base max-w-xl mx-auto mb-6 leading-relaxed">
+                มาร่วมผจญภัยท้าทายทักษะคิดเลขเร็วฉับไว และเสกโปรแกรม Excel ให้กลายเป็นคาถาคำนวณอัจฉริยะปราบมังกรจอมตะกละ!
+            </p>
+
+            <!-- Character Avatars Preview -->
+            <div class="grid grid-cols-2 gap-4 max-w-md mx-auto mb-6">
+                <div class="bg-slate-800/80 border border-amber-500/30 p-4 rounded-2xl flex flex-col items-center">
+                    <span class="text-4xl mb-2 animate-bounce">⚡</span>
+                    <span class="font-bold text-amber-300 text-sm">แม่ค้าสายฟ้า</span>
+                    <span class="text-xs text-slate-400">แข่งคิดเลขเร็วในใจ</span>
+                </div>
+                <div class="bg-slate-800/80 border border-emerald-500/30 p-4 rounded-2xl flex flex-col items-center">
+                    <span class="text-4xl mb-2 animate-pulse">🐉</span>
+                    <span class="font-bold text-emerald-300 text-sm">พ่อครัว Excel</span>
+                    <span class="text-xs text-slate-400">ใช้สูตรคำนวณปราบมังกร</span>
+                </div>
+            </div>
+
+            <!-- Start Game Button -->
+            <button onclick="startGame()" class="w-full max-w-sm mx-auto py-4 bg-gradient-to-r from-amber-400 via-emerald-400 to-emerald-500 hover:from-amber-300 hover:to-emerald-400 text-slate-950 font-extrabold text-lg rounded-2xl shadow-xl shadow-amber-500/20 transform transition hover:scale-105 active:scale-95 flex items-center justify-center gap-3">
+                <span>🚀</span> เริ่มผจญภัยเข้าสู่เกม
+            </button>
+        </div>
+    </section>
+
+    <header class="bg-slate-800 border-b border-slate-700 sticky top-0 z-50 shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap justify-between items-center gap-4">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 bg-gradient-to-tr from-amber-400 to-emerald-400 rounded-xl flex items-center justify-center text-slate-900 font-extrabold text-2xl shadow-md">
+                    ⚡
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg md:text-xl text-white leading-tight">เกมปริศนาแม่ค้าสายฟ้า & พ่อครัว Excel</h1>
+                    <p class="text-xs text-slate-400">สื่อการเรียนรู้วิทยาการคำนวณ ชั้นประถมศึกษาปีที่ 5</p>
+                </div>
+            </div>
+
+            <!-- Mode Selector Tabs -->
+            <nav class="flex bg-slate-900/80 p-1 rounded-xl border border-slate-700/60 text-sm font-medium">
+                <button onclick="switchTab('merchant')" id="tab-merchant" class="px-4 py-2 rounded-lg transition-all flex items-center gap-2 text-amber-400 bg-slate-800 shadow">
+                    <span>⚡</span> แม่ค้าสายฟ้า (คิดไว)
+                </button>
+                <button onclick="switchTab('dragon')" id="tab-dragon" class="px-4 py-2 rounded-lg transition-all flex items-center gap-2 text-slate-400 hover:text-white">
+                    <span>🐉</span> ภารกิจปราบมังกร
+                </button>
+                <button onclick="switchTab('sandbox')" id="tab-sandbox" class="px-4 py-2 rounded-lg transition-all flex items-center gap-2 text-slate-400 hover:text-white">
+                    <span>📊</span> ตารางทดลองสูตร
+                </button>
+            </nav>
+
+            <!-- Audio Toggle & Score Info -->
+            <div class="flex items-center gap-3">
+                <button onclick="toggleAudio()" id="btn-audio" class="p-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-200 transition" title="เปิด/ปิด เสียง">
+                    🔊
+                </button>
+                <button onclick="showCoverScreen()" class="p-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-amber-400 transition text-xs font-semibold flex items-center gap-1" title="กลับหน้าปก">
+                    🏠 หน้าปก
+                </button>
+                <div class="bg-amber-500/10 border border-amber-500/30 px-3 py-1.5 rounded-lg text-amber-400 text-sm font-semibold flex items-center gap-1.5">
+                    <span>⭐ คะแนนสะสม:</span>
+                    <span id="global-score" class="text-base font-bold text-amber-300">๐</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto p-4 md:p-6">
+
+        <!-- ================= MODE 1: LIGHTNING MERCHANT (SPEED MATH) ================= -->
+        <section id="sec-merchant" class="space-y-6">
+            <!-- Banner / Guide -->
+            <div class="bg-gradient-to-r from-amber-950/60 via-slate-800 to-slate-800 border border-amber-500/30 rounded-2xl p-6 relative overflow-hidden shadow-xl">
+                <div class="absolute -right-4 -bottom-4 text-9xl opacity-10 pointer-events-none">⚡</div>
+                <div class="max-w-2xl relative z-10">
+                    <span class="bg-amber-500/20 text-amber-300 border border-amber-500/40 text-xs font-semibold px-2.5 py-1 rounded-full uppercase">ขั้นสร้างความสนใจ (Engagement)</span>
+                    <h2 class="text-2xl font-bold text-amber-300 mt-2">ด่านแม่ค้าสายฟ้า: ตอบไว ได้แต้ม!</h2>
+                    <p class="text-slate-300 text-sm mt-1">
+                        ฝึกทักษะการคำนวณเบื้องต้น ลองใช้สมองคิดเลขในใจแข่งกับเวลา แล้วมาดูกันว่าเมื่อเจอโจทย์ซับซ้อน มนุษย์เราจะคิดทันคอมพิวเตอร์หรือไม่!
+                    </p>
+                </div>
+            </div>
+
+            <!-- Game Arena Card -->
+            <div class="bg-slate-800 rounded-2xl border border-slate-700 p-6 shadow-2xl relative">
+                <!-- Level Stepper -->
+                <div class="flex justify-between items-center mb-6 pb-4 border-b border-slate-700">
+                    <div class="flex items-center gap-2" id="merchant-levels">
+                        <span id="m-lvl-1" class="w-8 h-8 rounded-full bg-amber-500 text-slate-900 font-bold flex items-center justify-center text-sm">๑</span>
+                        <div class="w-12 h-1 bg-slate-700 rounded" id="m-bar-1"></div>
+                        <span id="m-lvl-2" class="w-8 h-8 rounded-full bg-slate-700 text-slate-400 font-bold flex items-center justify-center text-sm">๒</span>
+                        <div class="w-12 h-1 bg-slate-700 rounded" id="m-bar-2"></div>
+                        <span id="m-lvl-3" class="w-8 h-8 rounded-full bg-slate-700 text-slate-400 font-bold flex items-center justify-center text-sm">๓</span>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-xs text-slate-400">เวลาคงเหลือ</span>
+                        <div id="m-timer" class="text-2xl font-extrabold text-amber-400">15 วินาที</div>
+                    </div>
+                </div>
+
+                <!-- Active Question Container -->
+                <div id="m-question-area" class="min-h-[260px] flex flex-col justify-center items-center text-center p-4">
+                    <!-- Dynamic Question Rendered Here -->
+                </div>
+
+                <!-- Action Controls -->
+                <div class="mt-6 pt-4 border-t border-slate-700/60 flex flex-wrap justify-between items-center gap-4">
+                    <div id="m-feedback" class="text-sm font-semibold min-h-[24px]"></div>
+                    <div class="flex gap-3">
+                        <button onclick="resetMerchantGame()" class="px-4 py-2 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-xl font-medium text-sm transition">
+                            🔄 เริ่มด่านใหม่
+                        </button>
+                        <button onclick="submitMerchantAnswer()" id="btn-m-submit" class="px-6 py-2.5 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 rounded-xl font-bold text-sm shadow-lg shadow-amber-500/20 transition transform active:scale-95">
+                            ⚡ ส่งคำตอบสายฟ้า
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= MODE 2: EXCEL DRAGON QUEST ================= -->
+        <section id="sec-dragon" class="hidden space-y-6">
+            <!-- Boss Battle Header -->
+            <div class="bg-gradient-to-r from-red-950/70 via-slate-800 to-emerald-950/40 border border-red-500/30 rounded-2xl p-6 relative overflow-hidden shadow-xl">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                    <div>
+                        <span class="bg-red-500/20 text-red-300 border border-red-500/40 text-xs font-semibold px-2.5 py-1 rounded-full uppercase">ขั้นปฏิบัติกิจกรรมกลุ่ม (Elaboration)</span>
+                        <h2 class="text-2xl font-bold text-red-400 mt-2 flex items-center gap-2">
+                            🐉 ภารกิจพ่อครัว Excel ปราบมังกรจอมตะกละ!
+                        </h2>
+                        <p class="text-slate-300 text-sm mt-1">
+                            พิมพ์สูตรคำนวณ Excel (`=`, `+`, `-`, `*`, `/`) เพื่อเสกคาถาโจมตีมังกร การใช้อ้างอิงตำแหน่งเซลล์ (เช่น `=B2*E2`) จะสร้างคริติคอลดาเมจ!
+                        </p>
+                    </div>
+                    <!-- Dragon HP Bar -->
+                    <div class="w-full md:w-72 bg-slate-900/80 p-3 rounded-xl border border-slate-700">
+                        <div class="flex justify-between text-xs font-bold mb-1">
+                            <span class="text-red-400">พลังชีวิตมังกร (HP)</span>
+                            <span id="dragon-hp-text" class="text-slate-200">100 / 100</span>
+                        </div>
+                        <div class="w-full bg-slate-700 h-4 rounded-full overflow-hidden p-0.5">
+                            <div id="dragon-hp-bar" class="bg-gradient-to-r from-red-600 via-amber-500 to-emerald-500 h-full rounded-full transition-all duration-500" style="width: 100%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Spreadsheet & Quest Workspace -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Left: Interactive Quest Sheet (2 Cols) -->
+                <div class="lg:col-span-2 bg-slate-800 rounded-2xl border border-slate-700 p-5 shadow-2xl flex flex-col justify-between">
+                    <div>
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="font-bold text-emerald-400 text-lg flex items-center gap-2">
+                                📊 ใบงานตารางคำนวณวัตถุดิบ (Excel Grid)
+                            </h3>
+                            <span class="text-xs bg-emerald-500/10 text-emerald-400 px-3 py-1 rounded-full border border-emerald-500/30" id="quest-stage-indicator">
+                                ภารกิจที่ 1 จาก 4
+                            </span>
+                        </div>
+
+                        <!-- Formula Bar Visual -->
+                        <div class="flex items-center gap-2 bg-slate-900 border border-slate-700 rounded-lg p-2 mb-4">
+                            <span class="text-xs font-bold text-emerald-400 font-mono px-2 py-0.5 bg-slate-800 rounded">fx</span>
+                            <span class="text-xs text-slate-400">สูตรที่กำลังกรอก:</span>
+                            <input type="text" id="quest-formula-input" placeholder="พิมพ์สูตรที่นี่ เช่น =C2*E2" class="flex-1 bg-slate-800 border border-slate-600 rounded px-3 py-1 text-sm font-mono text-emerald-300 focus:outline-none focus:border-emerald-400" oninput="updateFormulaBar(this.value)">
+                        </div>
+
+                        <!-- Rendered Quest Table -->
+                        <div class="overflow-x-auto rounded-xl border border-slate-700 bg-slate-900">
+                            <table class="w-full text-sm text-left font-mono" id="quest-table">
+                                <!-- Dynamic Table generated via JS -->
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Quest Instructions & Hints -->
+                    <div class="mt-5 p-4 bg-slate-900/90 rounded-xl border border-slate-700/80">
+                        <div class="flex items-start gap-3">
+                            <span class="text-2xl">💡</span>
+                            <div>
+                                <h4 class="font-bold text-amber-300 text-sm" id="quest-hint-title">คำสั่งภารกิจปัจจุบัน:</h4>
+                                <p class="text-xs text-slate-300 mt-1 leading-relaxed" id="quest-hint-desc">
+                                    พิมพ์สูตรคำนวณราคารวมวัตถุดิบรายการที่ 1 โดยนำ จำนวน (เซลล์ C2) คูณด้วย ราคาต่อหน่วย (เซลล์ E2)
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Dragon Visual & Spell Cast Panel -->
+                <div class="bg-slate-800 rounded-2xl border border-slate-700 p-5 shadow-2xl flex flex-col items-center justify-between text-center relative overflow-hidden">
+                    <!-- Dragon Canvas / Avatar Container -->
+                    <div class="w-full h-56 bg-gradient-to-b from-slate-950 to-slate-900 rounded-xl border border-slate-700/70 flex items-center justify-center relative p-4" id="dragon-stage">
+                        <canvas id="canvas-effects" class="absolute inset-0 w-full h-full pointer-events-none z-10"></canvas>
+                        
+                        <!-- Dragon Sprite SVG -->
+                        <div id="dragon-sprite" class="transition-all duration-300 transform scale-100">
+                            <svg class="w-36 h-36 drop-shadow-[0_0_15px_rgba(239,68,68,0.5)]" viewBox="0 0 100 100">
+                                <!-- Tail -->
+                                <path d="M 25 70 Q 10 80 15 60 Q 20 50 35 60" fill="none" stroke="#ef4444" stroke-width="6" stroke-linecap="round"/>
+                                <!-- Wings -->
+                                <path d="M 35 40 Q 10 20 30 15 Q 45 25 45 35" fill="#dc2626"/>
+                                <path d="M 65 40 Q 90 20 70 15 Q 55 25 55 35" fill="#dc2626"/>
+                                <!-- Body -->
+                                <ellipse cx="50" cy="55" rx="22" ry="25" fill="#ef4444"/>
+                                <ellipse cx="50" cy="58" rx="14" ry="18" fill="#fde047"/>
+                                <!-- Head -->
+                                <circle cx="50" cy="30" r="16" fill="#ef4444"/>
+                                <!-- Horns -->
+                                <path d="M 42 18 Q 38 8 32 10" fill="none" stroke="#f59e0b" stroke-width="4" stroke-linecap="round"/>
+                                <path d="M 58 18 Q 62 8 68 10" fill="none" stroke="#f59e0b" stroke-width="4" stroke-linecap="round"/>
+                                <!-- Eyes -->
+                                <circle cx="43" cy="26" r="3" fill="#ffffff"/>
+                                <circle cx="43" cy="26" r="1.5" fill="#000000"/>
+                                <circle cx="57" cy="26" r="3" fill="#ffffff"/>
+                                <circle cx="57" cy="26" r="1.5" fill="#000000"/>
+                                <!-- Nostrils & Mouth -->
+                                <path d="M 44 33 Q 50 38 56 33" fill="none" stroke="#7f1d1d" stroke-width="2"/>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- Attack Info -->
+                    <div class="my-4 w-full">
+                        <div id="dragon-dialog" class="bg-slate-900 border border-slate-700 rounded-xl p-3 text-xs text-amber-200 min-h-[50px] flex items-center justify-center">
+                            "ฮ่าฮ่าฮ่า! ข้ามังกรจอมตะกละ จะกินงบประมาณของพวกเจ้าให้หมด!"
+                        </div>
+                    </div>
+
+                    <!-- Attack Button -->
+                    <button onclick="castExcelSpell()" id="btn-cast-spell" class="w-full py-3 bg-gradient-to-r from-emerald-500 via-teal-500 to-emerald-600 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-extrabold rounded-xl shadow-lg shadow-emerald-500/25 transition transform active:scale-95 flex items-center justify-center gap-2 text-base">
+                        ⚡ ปล่อยพลังสูตร Excel ปราบมังกร!
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= MODE 3: INTERACTIVE EXCEL SANDBOX ================= -->
+        <section id="sec-sandbox" class="hidden space-y-6">
+            <!-- Header -->
+            <div class="bg-gradient-to-r from-emerald-950/70 via-slate-800 to-slate-800 border border-emerald-500/30 rounded-2xl p-6 relative overflow-hidden shadow-xl">
+                <div class="max-w-3xl">
+                    <span class="bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-xs font-semibold px-2.5 py-1 rounded-full uppercase">ขั้นสำรวจและค้นหา (Exploration)</span>
+                    <h2 class="text-2xl font-bold text-emerald-300 mt-2">📊 ตารางทดลองสูตร (Excel Sandbox)</h2>
+                    <p class="text-slate-300 text-sm mt-1">
+                        ทดลองพิมพ์ตัวเลขและเขียนสูตรคำนวณจริงได้อย่างอิสระ ลองพิมพ์ `=10+5` เปรียบเทียบกับ `10+5` เพื่อสังเกตผลลัพธ์ด้วยตนเอง!
+                    </p>
+                </div>
+            </div>
+
+            <!-- Toolbar & Grid Sandbox -->
+            <div class="bg-slate-800 rounded-2xl border border-slate-700 p-5 shadow-2xl space-y-4">
+                <!-- Sandbox Toolbar -->
+                <div class="flex flex-wrap items-center gap-3 bg-slate-900 p-3 rounded-xl border border-slate-700">
+                    <div class="flex items-center gap-2 text-xs font-semibold text-slate-300">
+                        <span>ตำแหน่งเซลล์:</span>
+                        <span id="sb-active-cell" class="bg-slate-800 text-emerald-400 px-2 py-1 rounded border border-slate-600 font-mono text-sm">A1</span>
+                    </div>
+                    <div class="h-5 w-px bg-slate-700"></div>
+                    <div class="flex-1 flex items-center gap-2">
+                        <span class="text-xs font-bold text-emerald-400 font-mono px-2 py-0.5 bg-slate-800 rounded">fx</span>
+                        <input type="text" id="sb-formula-bar" placeholder="คลิกเลือกช่องเซลล์เพื่อพิมพ์ค่าหรือสูตร..." class="w-full bg-slate-800 border border-slate-600 rounded px-3 py-1 text-sm font-mono text-white focus:outline-none focus:border-emerald-400" oninput="onSandboxFormulaInput(this.value)">
+                    </div>
+                    <button onclick="clearSandbox()" class="px-3 py-1.5 bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-semibold rounded-lg transition">
+                        🧹 ล้างตาราง
+                    </button>
+                </div>
+
+                <!-- Spreadsheet Grid -->
+                <div class="overflow-x-auto rounded-xl border border-slate-700 bg-slate-900 excel-grid">
+                    <table class="w-full text-sm font-mono border-collapse" id="sandbox-grid">
+                        <!-- Rendered in JS -->
+                    </table>
+                </div>
+
+                <!-- Quick Preset Experiments -->
+                <div class="pt-3 border-t border-slate-700/60 flex flex-wrap items-center justify-between gap-3">
+                    <span class="text-xs text-slate-400">ตัวอย่างทดลองด่วน:</span>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="loadSandboxPreset(1)" class="px-3 py-1 bg-slate-700/70 hover:bg-slate-700 text-amber-300 text-xs rounded-lg border border-amber-500/30 transition">
+                            🧪 ทดลองพิมพ์ =10+5 กับ 10+5
+                        </button>
+                        <button onclick="loadSandboxPreset(2)" class="px-3 py-1 bg-slate-700/70 hover:bg-slate-700 text-emerald-300 text-xs rounded-lg border border-emerald-500/30 transition">
+                            🛒 ตารางคิดราคาสินค้า (การคูณ `=A2*B2`)
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <div id="modal-overlay" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-slate-800 border border-slate-700 rounded-2xl max-w-md w-full p-6 text-center shadow-2xl transform transition-all scale-95" id="modal-box">
+            <div id="modal-icon" class="text-5xl mb-3">🎉</div>
+            <h3 id="modal-title" class="text-xl font-bold text-white mb-2">ข้อความแจ้งเตือน</h3>
+            <p id="modal-desc" class="text-sm text-slate-300 leading-relaxed mb-6">รายละเอียดข่าวสาร</p>
+            <button onclick="closeModal()" class="w-full py-2.5 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-bold rounded-xl shadow-lg transition">
+                รับทราบ / ตกลง
+            </button>
+        </div>
+    </div>
+
+    <script>
+        let audioEnabled = true;
+        let globalScore = 0;
+        let activeTab = 'merchant';
+
+        // Web Audio Synth setup
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        function playSound(type) {
+            if (!audioEnabled) return;
+            try {
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                const now = audioCtx.currentTime;
+                if (type === 'correct') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(523.25, now); // C5
+                    osc.frequency.exponentialRampToValueAtTime(880, now + 0.2); // A5
+                    gain.gain.setValueAtTime(0.2, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+                    osc.start(now);
+                    osc.stop(now + 0.25);
+                } else if (type === 'wrong') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(220, now);
+                    osc.frequency.linearRampToValueAtTime(110, now + 0.3);
+                    gain.gain.setValueAtTime(0.2, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+                    osc.start(now);
+                    osc.stop(now + 0.3);
+                } else if (type === 'zap') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(1200, now);
+                    osc.frequency.exponentialRampToValueAtTime(150, now + 0.15);
+                    gain.gain.setValueAtTime(0.3, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.15);
+                    osc.start(now);
+                    osc.stop(now + 0.15);
+                } else if (type === 'victory') {
+                    // Quick fanfare
+                    [523.25, 659.25, 783.99, 1046.50].forEach((freq, idx) => {
+                        const o = audioCtx.createOscillator();
+                        const g = audioCtx.createGain();
+                        o.connect(g);
+                        g.connect(audioCtx.destination);
+                        o.frequency.value = freq;
+                        g.gain.setValueAtTime(0.15, now + idx * 0.1);
+                        g.gain.exponentialRampToValueAtTime(0.01, now + idx * 0.1 + 0.2);
+                        o.start(now + idx * 0.1);
+                        o.stop(now + idx * 0.1 + 0.2);
+                    });
+                }
+            } catch (e) {
+                console.error("Audio error:", e);
+            }
+        }
+
+        function toggleAudio() {
+            audioEnabled = !audioEnabled;
+            document.getElementById('btn-audio').innerText = audioEnabled ? '🔊' : '🔇';
+        }
+
+        function addScore(pts) {
+            globalScore += pts;
+            document.getElementById('global-score').innerText = globalScore.toLocaleString('th-TH');
+        }
+
+        function switchTab(tab) {
+            activeTab = tab;
+            ['merchant', 'dragon', 'sandbox'].forEach(t => {
+                const sec = document.getElementById(`sec-${t}`);
+                const btn = document.getElementById(`tab-${t}`);
+                if (t === tab) {
+                    sec.classList.remove('hidden');
+                    btn.className = "px-4 py-2 rounded-lg transition-all flex items-center gap-2 text-amber-400 bg-slate-800 shadow font-semibold";
+                } else {
+                    sec.classList.add('hidden');
+                    btn.className = "px-4 py-2 rounded-lg transition-all flex items-center gap-2 text-slate-400 hover:text-white font-medium";
+                }
+            });
+            if (tab === 'sandbox') renderSandboxGrid();
+        }
+
+        function showModal(title, desc, icon = '🎉') {
+            document.getElementById('modal-title').innerText = title;
+            document.getElementById('modal-desc').innerText = desc;
+            document.getElementById('modal-icon').innerText = icon;
+            const modal = document.getElementById('modal-overlay');
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                document.getElementById('modal-box').classList.remove('scale-95');
+                document.getElementById('modal-box').classList.add('scale-100');
+            }, 10);
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('modal-overlay');
+            modal.classList.add('hidden');
+        }
+
+        function startGame() {
+            const cover = document.getElementById('sec-cover');
+            if (cover) cover.classList.add('hidden');
+
+            playSound('victory');
+            showModal("พร้อมลุยแล้ว!", "พร้อมจะท้าทายความไวในด่านแม่ค้าสายฟ้าแล้วหรือยัง? คลิกตกลงแล้วเริ่มลุยกันเลย!", "⚡");
+            initMerchantStage(1);
+        }
+
+        function showCoverScreen() {
+            const cover = document.getElementById('sec-cover');
+            if (cover) cover.classList.remove('hidden');
+        }
+
+        /* ================= MODE 1: LIGHTNING MERCHANT LOGIC ================= */
+        let merchantStage = 1;
+        let merchantTimer = null;
+        let merchantTimeLeft = 15;
+        let merchantTargetAnswer = 0;
+
+        const merchantData = [
+            {
+                level: 1,
+                title: "ด่านที่ 1: อุ่นเครื่อง (คิดเลขเร็วเดี่ยว)",
+                desc: "แม่ค้าสายฟ้าขายขนมปังถุงละ 25 บาท ถ้าซื้อ 2 ถุง ต้องจ่ายเงินรวมกี่บาท?",
+                items: [{ name: "🍞 ขนมปังสด", qty: 2, price: 25 }],
+                calc: () => 2 * 25,
+                time: 12
+            },
+            {
+                level: 2,
+                title: "ด่านที่ 2: เริ่มท้าทาย (การคูณและบวก)",
+                desc: "ซื้อนมกล่อง 4 กล่อง (กล่องละ 15 บาท) และน้ำดื่ม 1 ขวด (ราคา 10 บาท) รวมเป็นเงินกี่บาท?",
+                items: [
+                    { name: "🥛 นมกล่องสด", qty: 4, price: 15 },
+                    { name: "💧 น้ำดื่มบริสุทธิ์", qty: 1, price: 10 }
+                ],
+                calc: () => (4 * 15) + (1 * 10),
+                time: 15
+            },
+            {
+                level: 3,
+                title: "ด่านที่ 3: ด่านบอส (รายการสินค้าห้างสรรพสินค้า)",
+                desc: "ซื้อส้ม 5 กิโลกรัม (กก.ละ 35 บาท), ไข่ไก่ 1 แผง (120 บาท), น้ำมันพืช 2 ขวด (ขวดละ 45 บาท) และข้าวสาร 1 ถุง (210 บาท) รวมเป็นเงินกี่บาท?",
+                items: [
+                    { name: "🍊 ส้มสายน้ำผึ้ง", qty: 5, price: 35 },
+                    { name: "🥚 ไข่ไก่สด 1 แผง", qty: 1, price: 120 },
+                    { name: "🍾 น้ำมันพืช", qty: 2, price: 45 },
+                    { name: "🌾 ข้าวสารหอมมลิต", qty: 1, price: 210 }
+                ],
+                calc: () => (5 * 35) + (1 * 120) + (2 * 45) + (1 * 210),
+                time: 25
+            }
+        ];
+
+        function initMerchantStage(stageNum) {
+            merchantStage = stageNum;
+            clearInterval(merchantTimer);
+
+            // Update Level Badges
+            for (let i = 1; i <= 3; i++) {
+                const badge = document.getElementById(`m-lvl-${i}`);
+                if (i === stageNum) {
+                    badge.className = "w-8 h-8 rounded-full bg-amber-500 text-slate-900 font-bold flex items-center justify-center text-sm pulse-lightning";
+                } else if (i < stageNum) {
+                    badge.className = "w-8 h-8 rounded-full bg-emerald-500 text-slate-950 font-bold flex items-center justify-center text-sm";
+                } else {
+                    badge.className = "w-8 h-8 rounded-full bg-slate-700 text-slate-400 font-bold flex items-center justify-center text-sm";
+                }
+            }
+
+            const data = merchantData[stageNum - 1];
+            merchantTargetAnswer = data.calc();
+            merchantTimeLeft = data.time;
+            document.getElementById('m-timer').innerText = `${merchantTimeLeft} วินาที`;
+
+            // Render Question Area
+            const qArea = document.getElementById('m-question-area');
+            let itemsHtml = data.items.map(item => `
+                <div class="bg-slate-900 border border-slate-700 p-3 rounded-xl flex justify-between items-center text-sm">
+                    <span class="font-medium text-slate-200">${item.name}</span>
+                    <span class="text-xs text-amber-400 bg-amber-500/10 px-2 py-1 rounded border border-amber-500/20">
+                        ${item.qty} ชิ้น × ${item.price} บาท
+                    </span>
+                </div>
+            `).join('');
+
+            qArea.innerHTML = `
+                <div class="w-full max-w-xl space-y-4">
+                    <span class="text-xs font-bold text-amber-400 bg-amber-500/10 px-3 py-1 rounded-full border border-amber-500/30">
+                        ${data.title}
+                    </span>
+                    <p class="text-slate-200 font-semibold text-base">${data.desc}</p>
+                    
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 my-2">
+                        ${itemsHtml}
+                    </div>
+
+                    <div class="pt-2">
+                        <label class="block text-xs text-slate-400 mb-1">กรอกคำตอบราคารวม (บาท):</label>
+                        <input type="number" id="m-user-input" placeholder="พิมพ์ตัวเลขคำตอบที่นี่..." 
+                            class="w-48 bg-slate-900 border-2 border-amber-500/50 rounded-xl px-4 py-2 text-center text-xl font-bold text-amber-300 focus:outline-none focus:border-amber-400"
+                            onkeypress="if(event.key==='Enter') submitMerchantAnswer()">
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('m-feedback').innerText = '';
+            document.getElementById('m-feedback').className = 'text-sm font-semibold min-h-[24px]';
+
+            // Start Timer
+            merchantTimer = setInterval(() => {
+                merchantTimeLeft--;
+                document.getElementById('m-timer').innerText = `${merchantTimeLeft} วินาที`;
+                if (merchantTimeLeft <= 0) {
+                    clearInterval(merchantTimer);
+                    playSound('wrong');
+                    document.getElementById('m-feedback').innerText = `⏰ หมดเวลา! คำตอบที่ถูกต้องคือ ${merchantTargetAnswer} บาท`;
+                    document.getElementById('m-feedback').className = 'text-sm font-semibold text-red-400';
+                }
+            }, 1000);
+        }
+
+        function submitMerchantAnswer() {
+            const input = document.getElementById('m-user-input');
+            if (!input || !input.value) return;
+
+            const val = parseInt(input.value);
+            clearInterval(merchantTimer);
+
+            if (val === merchantTargetAnswer) {
+                playSound('correct');
+                addScore(100 * merchantStage);
+                document.getElementById('m-feedback').innerText = `✨ ถูกต้องแม่นยำ! (${merchantTargetAnswer} บาท) รับคะแนนสะสม!`;
+                document.getElementById('m-feedback').className = 'text-sm font-semibold text-emerald-400';
+
+                confetti({ particleCount: 50, spread: 60, origin: { y: 0.7 } });
+
+                setTimeout(() => {
+                    if (merchantStage < 3) {
+                        initMerchantStage(merchantStage + 1);
+                    } else {
+                        playSound('victory');
+                        showModal(
+                            "🎉 ยินดีด้วย! ผ่านด่านแม่ค้าสายฟ้าครบแล้ว!",
+                            "ในด่านที่ 3 เริ่มคิดเลขในใจช้าลงและซับซ้อนขึ้นใช่ไหมครับ? ลองเปลี่ยนไปใช้ 'โปรแกรม Excel' ในโหมดปราบมังกรดูสิ คำนวณได้ไวกว่าเพียงไม่ถึง 1 วินาที!",
+                            "⚡"
+                        );
+                    }
+                }, 1500);
+            } else {
+                playSound('wrong');
+                document.getElementById('m-feedback').innerText = `❌ ยังไม่ถูกต้อง! ลองคิดคำนวณทบทวนอีกครั้งนะ`;
+                document.getElementById('m-feedback').className = 'text-sm font-semibold text-red-400 shake';
+            }
+        }
+
+        function resetMerchantGame() {
+            initMerchantStage(1);
+        }
+
+        /* ================= MODE 2: EXCEL DRAGON QUEST LOGIC ================= */
+        let dragonHp = 100;
+        let questStage = 1;
+
+        const dragonQuests = [
+            {
+                stage: 1,
+                targetCell: "F2",
+                targetFormula: "=C2*E2",
+                altFormulas: ["=E2*C2", "=5*200", "=200*5"],
+                hintTitle: "ภารกิจที่ 1 : คำนวณราคารวมเนื้อวัวมังกร (ช่อง F2)",
+                hintDesc: "พิมพ์สูตรคำนวณราคารวมโดยนำ จำนวน (ช่อง C2) คูณด้วย ราคาต่อหน่วย (ช่อง E2) -> พิมพ์ =C2*E2",
+                dialog: "เจ้ามนุษย์! คิดว่าจะคำนวณราคารวมเนื้อวัวมังกรได้ถูกรึ!"
+            },
+            {
+                stage: 2,
+                targetCell: "F3",
+                targetFormula: "=C3*E3",
+                altFormulas: ["=E3*C3", "=2*150", "=150*2"],
+                hintTitle: "ภารกิจที่ 2: คำนวณราคารวมเครื่องเทศวิเศษ (ช่อง F3)",
+                hintDesc: "พิมพ์สูตรคำนวณราคารวมโดยนำ จำนวน (ช่อง C3) คูณด้วย ราคาต่อหน่วย (ช่อง E3) -> พิมพ์ =C3*E3",
+                dialog: "อึ้ก! สูตรเมื่อกี้มันรุนแรงนัก... แต่เครื่องเทศวิเศษเจ้าไม่มีวันคำนวณได้หรอก!"
+            },
+            {
+                stage: 3,
+                targetCell: "C10",
+                targetFormula: "=F2+F3+F4+F5",
+                altFormulas: ["=SUM(F2:F5)", "=1000+300+750+500", "=2550"],
+                hintTitle: "ภารกิจที่ ๓: คำนวณงบประมาณราคารวมทั้งหมด (ช่อง C10)",
+                hintDesc: "นำราคารวมทุกรายการมารวมกัน พิมพ์สูตร =F2+F3+F4+F5 หรือ =SUM(F2:F5)",
+                dialog: "โฮ้ก! อย่ารวมราคารวมทั้งหมดนะ! ข้ากลัวผลรวมตาราง Excel!"
+            },
+            {
+                stage: 4,
+                targetCell: "E10",
+                targetFormula: "=D10-C10",
+                altFormulas: ["=2000-2550", "=2000-C10"],
+                hintTitle: "ภารกิจที่ 4: คำนวณเงินคงเหลือ (ช่อง E10)",
+                hintDesc: "พิมพ์สูตรลบเงินงบประมาณคงเหลือ โดยนำ เงินทุนเริ่มต้น (ช่อง D10) ลบด้วย ราคารวมทั้งหมด (ช่อง C10) -> พิมพ์ =D10-C10",
+                dialog: "ม่ายยยย! ถ้าเงินติดลบ งบประมาณบานปลาย ข้าจะถูกปราบสมบูรณ์!"
+            }
+        ];
+
+        // Table initial dataset for Dragon Quest
+        let questTableData = {
+            rows: [
+                { id: 2, name: "1. เนื้อวัวมังกร", qty: 5, unit: "กก.", price: 200, total: "" },
+                { id: 3, name: "2. เครื่องเทศวิเศษ", qty: 2, unit: "ขวด", price: 150, total: "" },
+                { id: 4, name: "3. น้ำมันพืชเวทมนตร์", qty: 3, unit: "แกลลอน", price: 250, total: "750" },
+                { id: 5, name: "4. ผักผลไม้ปราบมังกร", qty: 10, unit: "กก.", price: 50, total: "500" }
+            ],
+            summary: {
+                totalCost: "",
+                budget: 2000,
+                remaining: ""
+            }
+        };
+
+        function renderQuestTable() {
+            const table = document.getElementById('quest-table');
+            const currentQuest = dragonQuests[questStage - 1];
+
+            let html = `
+                <thead>
+                    <tr class="bg-slate-800 text-slate-300 text-xs border-b border-slate-700">
+                        <th class="p-2 border-r border-slate-700 text-center w-10"></th>
+                        <th class="p-2 border-r border-slate-700 text-center">B (ชื่อวัตถุดิบ)</th>
+                        <th class="p-2 border-r border-slate-700 text-center">C (จำนวน)</th>
+                        <th class="p-2 border-r border-slate-700 text-center">D (หน่วย)</th>
+                        <th class="p-2 border-r border-slate-700 text-center">E (ราคา/หน่วย)</th>
+                        <th class="p-2 text-center text-amber-300">F (ราคารวม)</th>
+                    </tr>
+                </thead>
+                <tbody>
+            `;
+
+            questTableData.rows.forEach(r => {
+                const cellFId = `F${r.id}`;
+                const isTarget = currentQuest && currentQuest.targetCell === cellFId;
+                const cellClass = isTarget ? 'bg-amber-500/20 text-amber-300 font-bold border-2 border-amber-400' : 'text-slate-200';
+
+                html += `
+                    <tr class="border-b border-slate-800 hover:bg-slate-800/50">
+                        <td class="p-2 border-r border-slate-700 font-bold text-slate-400 text-center bg-slate-800/50">${r.id}</td>
+                        <td class="p-2 border-r border-slate-800 text-slate-200">${r.name}</td>
+                        <td class="p-2 border-r border-slate-800 text-center text-emerald-300 font-bold">C${r.id} (${r.qty})</td>
+                        <td class="p-2 border-r border-slate-800 text-center text-slate-400">${r.unit}</td>
+                        <td class="p-2 border-r border-slate-800 text-center text-emerald-300 font-bold">E${r.id} (${r.price})</td>
+                        <td class="p-2 text-center font-bold font-mono ${cellClass}">${r.total || `[${cellFId}]`}</td>
+                    </tr>
+                `;
+            });
+
+            // Summary Section
+            const isTargetC10 = currentQuest && currentQuest.targetCell === 'C10';
+            const isTargetE10 = currentQuest && currentQuest.targetCell === 'E10';
+
+            html += `
+                <tr class="bg-slate-800/80 font-bold text-xs">
+                    <td class="p-2 border-r border-slate-700 text-center font-bold text-slate-400">10</td>
+                    <td class="p-2 border-r border-slate-700 text-slate-300">สรุปงบประมาณ</td>
+                    <td class="p-2 border-r border-slate-700 text-center ${isTargetC10 ? 'bg-amber-500/20 text-amber-300 border-2 border-amber-400' : 'text-emerald-300'}" colspan="2">
+                        รวมทั้งหมด: ${questTableData.summary.totalCost || '[C10]'}
+                    </td>
+                    <td class="p-2 border-r border-slate-700 text-center text-slate-300">
+                        เงินทุน: D10 (${questTableData.summary.budget})
+                    </td>
+                    <td class="p-2 text-center ${isTargetE10 ? 'bg-amber-500/20 text-amber-300 border-2 border-amber-400' : 'text-red-400'}">
+                        คงเหลือ: ${questTableData.summary.remaining || '[E10]'}
+                    </td>
+                </tr>
+            `;
+
+            html += `</tbody>`;
+            table.innerHTML = html;
+
+            // Update Hint Labels
+            if (currentQuest) {
+                document.getElementById('quest-stage-indicator').innerText = `ภารกิจที่ ${currentQuest.stage} จาก ๔`;
+                document.getElementById('quest-hint-title').innerText = currentQuest.hintTitle;
+                document.getElementById('quest-hint-desc').innerText = currentQuest.hintDesc;
+                document.getElementById('dragon-dialog').innerText = currentQuest.dialog;
+            }
+        }
+
+        function updateFormulaBar(val) {
+            // Live formula bar mirror
+        }
+
+        function castExcelSpell() {
+            const input = document.getElementById('quest-formula-input');
+            if (!input) return;
+
+            let formula = input.value.trim().toUpperCase().replace(/\s+/g, '');
+            const currentQuest = dragonQuests[questStage - 1];
+
+            if (!formula) {
+                showModal("โปรดใส่สูตร", "กรุณาพิมพ์สูตรคำนวณลงในช่องก่อนปล่อยพลัง เช่น =C2*E2", "⚠️");
+                return;
+            }
+
+            // Check if formula starts with '='
+            if (!formula.startsWith('=')) {
+                playSound('wrong');
+                showModal(
+                    "อย่าลืมกฎเหล็กของ Excel!",
+                    "การเขียนสูตรในโปรแกรม Excel ต้องเริ่มต้นด้วยเครื่องหมายเท่ากับ (=) เสมอครับ! เช่น =C2*E2",
+                    "⚠️"
+                );
+                return;
+            }
+
+            // Verify Formula
+            const isExactCellRef = formula === currentQuest.targetFormula;
+            const isAltFormula = currentQuest.altFormulas.includes(formula);
+
+            if (isExactCellRef || isAltFormula) {
+                // Correct attack!
+                playSound('zap');
+                const isCritical = isExactCellRef;
+                const damage = isCritical ? 25 : 15;
+
+                dragonHp = Math.max(0, dragonHp - damage);
+                document.getElementById('dragon-hp-bar').style.width = `${dragonHp}%`;
+                document.getElementById('dragon-hp-text').innerText = `${dragonHp} / 100`;
+
+                // Visual Dragon hit animation
+                const sprite = document.getElementById('dragon-sprite');
+                sprite.classList.add('shake', 'brightness-200');
+                setTimeout(() => sprite.classList.remove('shake', 'brightness-200'), 500);
+
+                // Update Table Data
+                if (questStage === 1) questTableData.rows[0].total = "1,000 บาท";
+                if (questStage === 2) questTableData.rows[1].total = "300 บาท";
+                if (questStage === 3) questTableData.summary.totalCost = "2,550 บาท";
+                if (questStage === 4) questTableData.summary.remaining = "-550 บาท (งบเกิน)";
+
+                addScore(isCritical ? 200 : 100);
+                input.value = '';
+
+                if (dragonHp <= 0) {
+                    playSound('victory');
+                    confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
+                    showModal(
+                        "🐉 ปราบมังกรจอมตะกละสำเร็จ!",
+                        "ยอดเยี่ยมมาก! พวกเจ้าใช้สูตร Excel คำนวณตารางวัตถุดิบและงบประมาณได้อย่างแม่นยำและรวดเร็ว ปราบมังกรสำเร็จแล้ว!",
+                        "🏆"
+                    );
+                } else {
+                    questStage++;
+                    renderQuestTable();
+                }
+            } else {
+                playSound('wrong');
+                showModal(
+                    "สูตรคำนวณยังไม่ถูกต้อง",
+                    `สูตรที่คุณพิมพ์ (${formula}) ยังไม่ถูกต้อง ตรวจสอบเครื่องหมายคำนวณ (+, -, *, /) หรือตำแหน่งเซลล์อีกครั้งนะครับ`,
+                    "❌"
+                );
+            }
+        }
+
+        /* ================= MODE 3: INTERACTIVE EXCEL SANDBOX ================= */
+        let sandboxCells = {};
+        let activeSandboxCell = "A1";
+
+        function renderSandboxGrid() {
+            const table = document.getElementById('sandbox-grid');
+            let html = `<thead><tr class="bg-slate-800 text-slate-300 text-xs border-b border-slate-700"><th class="p-2 border-r border-slate-700 w-12 text-center"></th>`;
+            ['A', 'B', 'C', 'D', 'E'].forEach(col => {
+                html += `<th class="p-2 border-r border-slate-700 text-center w-36">${col}</th>`;
+            });
+            html += `</tr></thead><tbody>`;
+
+            for (let r = 1; r <= 6; r++) {
+                html += `<tr class="border-b border-slate-800"><td class="p-2 border-r border-slate-700 font-bold text-slate-400 text-center bg-slate-800/50 text-xs">${r}</td>`;
+                ['A', 'B', 'C', 'D', 'E'].forEach(col => {
+                    const cellKey = `${col}${r}`;
+                    const rawVal = sandboxCells[cellKey] || '';
+                    const displayVal = evaluateSandboxCell(rawVal);
+
+                    html += `
+                        <td class="p-0 border-r border-slate-800">
+                            <input type="text" id="sb-cell-${cellKey}" data-cell="${cellKey}" value="${displayVal}"
+                                onclick="selectSandboxCell('${cellKey}')"
+                                onfocus="selectSandboxCell('${cellKey}')"
+                                onchange="updateSandboxCell('${cellKey}', this.value)"
+                                class="w-full bg-slate-900 text-slate-100 px-2 py-1.5 text-xs text-center border-0 focus:bg-slate-800 focus:text-emerald-300 font-mono">
+                        </td>
+                    `;
+                });
+                html += `</tr>`;
+            }
+            html += `</tbody>`;
+            table.innerHTML = html;
+        }
+
+        function selectSandboxCell(cellKey) {
+            activeSandboxCell = cellKey;
+            document.getElementById('sb-active-cell').innerText = cellKey;
+            const raw = sandboxCells[cellKey] || '';
+            document.getElementById('sb-formula-bar').value = raw;
+        }
+
+        function onSandboxFormulaInput(val) {
+            if (!activeSandboxCell) return;
+            sandboxCells[activeSandboxCell] = val;
+            const input = document.getElementById(`sb-cell-${activeSandboxCell}`);
+            if (input) input.value = evaluateSandboxCell(val);
+        }
+
+        function updateSandboxCell(cellKey, val) {
+            sandboxCells[cellKey] = val;
+            renderSandboxGrid();
+        }
+
+        function evaluateSandboxCell(val) {
+            if (!val) return '';
+            val = val.trim();
+            if (val.startsWith('=')) {
+                try {
+                    let expr = val.substring(1).toUpperCase();
+                    // Replace cell references with evaluated values
+                    expr = expr.replace(/([A-E][1-6])/g, (match) => {
+                        const cellVal = sandboxCells[match] || '0';
+                        const evalRef = evaluateSandboxCell(cellVal);
+                        return isNaN(evalRef) ? 0 : evalRef;
+                    });
+                    // Safe basic evaluation for +, -, *, /
+                    if (/^[0-9.+\-*/() ]+$/.test(expr)) {
+                        return Function(`"use strict"; return (${expr})`)();
+                    }
+                    return "#ERROR!";
+                } catch (e) {
+                    return "#VALUE!";
+                }
+            }
+            return val;
+        }
+
+        function clearSandbox() {
+            sandboxCells = {};
+            renderSandboxGrid();
+        }
+
+        function loadSandboxPreset(presetId) {
+            clearSandbox();
+            if (presetId === 1) {
+                sandboxCells['A1'] = "พิมพ์ 10+5 ไม่มีเท่ากับ:";
+                sandboxCells['B1'] = "10+5";
+                sandboxCells['A2'] = "พิมพ์ =10+5 มีเครื่องหมายเท่ากับ:";
+                sandboxCells['B2'] = "=10+5";
+            } else if (presetId === 2) {
+                sandboxCells['A1'] = "จำนวน (ชิ้น)";
+                sandboxCells['B1'] = "ราคา/ชิ้น (บาท)";
+                sandboxCells['C1'] = "ราคารวม (=A2*B2)";
+                sandboxCells['A2'] = "5";
+                sandboxCells['B2'] = "150";
+                sandboxCells['C2'] = "=A2*B2";
+            }
+            renderSandboxGrid();
+        }
+
+        window.onload = function () {
+            // Display cover screen initially, prepare quest tables
+            renderQuestTable();
+            renderSandboxGrid();
+        };
+    </script>
+</body>
+</html>
